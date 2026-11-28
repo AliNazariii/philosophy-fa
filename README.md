@@ -1,6 +1,6 @@
 # Philosophy Atlas in Persian
 
-A Persian-language philosophy encyclopedia and interactive course. Explore a concept map, follow lessons across five branches, browse thinkers and primary texts, and take quizzes with immediate feedback. Search matches Persian and English names. Reading progress and quiz scores are saved in your browser.
+A Persian-language philosophy encyclopedia and interactive course. Open several branches of the concept map at once, follow lessons, browse thinkers and primary texts, and take quizzes with immediate feedback. Search matches Persian and English names. Open map branches, reading progress, and quiz scores are saved in your browser.
 
 **Live site:** [Philosophy Atlas in Persian](https://alinazariii.github.io/philosophy-fa/)
 

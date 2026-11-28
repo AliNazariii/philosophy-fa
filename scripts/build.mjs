@@ -61,7 +61,7 @@ const filename = id => {
 const writeJson = (path, value) => writeFile(join(output, path), JSON.stringify(value));
 await rm(output, { recursive: true, force: true });
 await Promise.all(['data/entries', 'data/quizzes'].map(directory => mkdir(join(output, directory), { recursive: true })));
-await Promise.all(['index.html', 'app.js', 'styles.css', 'assets'].map(name =>
+await Promise.all(['index.html', 'app.js', 'map.js', 'styles.css', 'assets'].map(name =>
   cp(join(base, name), join(output, name), { recursive: true })));
 await writeFile(join(output, '.nojekyll'), '');
 const directory = {

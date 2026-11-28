@@ -6,6 +6,6 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node --check app.js && node scripts/build.mjs"
+    "check": "node --check app.js && node --check map.js && node scripts/build.mjs"
   }
 }

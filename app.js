@@ -1,3 +1,5 @@
+import { mapPath, mountMap } from './map.js';
+
 const app = document.querySelector('#app');
 const index = fetch(new URL('./data/index.json', import.meta.url)).then(readJson);
 const progressKey = 'philosophy-fa-progress-1';
@@ -18,7 +20,7 @@ let renderVersion = 0;
 let quizSession;
 let searchKind = '';
 let progress = loadProgress();
-let mapDrag;
+let releaseMap;
 
 function readJson(response) {
   if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -87,7 +89,7 @@ function home(data) {
   return wrap('<section class="hero"><div class="hero-copy"><h1>نقشهٔ <em>فلسفه</em></h1>' +
     '<p>از یک پرسش شروع کن. پیوند میان اندیشه‌ها را دنبال کن، استدلال فیلسوف‌ها را بخوان و با آزمون‌ها فهمت را محک بزن.</p>' +
     '<div class="hero-actions">' + button('مسیر یادگیری', '#/lessons') + button('کاوش در نقشه', '#/map', 'secondary') +
-    '</div></div><div class="hero-art">' + mapGraphic(data.map, [], true) + '</div></section>' +
+    '</div></div><div class="hero-art">' + mapPreview(data.map) + '</div></section>' +
     '<div class="metrics" aria-label="محتوای سایت">' + stats.map(([value, label]) =>
       '<div><strong>' + count(value) + '</strong><span>' + label + '</span></div>').join('') + '</div>' +
     '<section class="home-section"><header class="section-head"><h2>شاخه‌های فلسفه</h2></header>' +
@@ -125,51 +127,31 @@ function lessons(data, id) {
       button('آزمون کل شاخه', quizRoute(branch.quizId), 'secondary') + '</div>' : '') + content);
 }
 
-function mapGraphic(tree, path, compact = false) {
-  if (!tree) return '';
-  const selected = path.reduce((node, id) => node?.children?.[id], tree) || tree;
-  const children = selected.children || [];
-  const radius = compact ? 32 : 34;
-  const nodes = children.length <= 8 ? children : children.slice(0, 8);
+function mapPreview(tree) {
+  const nodes = tree.children;
   const positions = nodes.map((_node, index) => {
     const angle = -Math.PI / 2 + 2 * Math.PI * index / nodes.length;
-    return [50 + radius * Math.cos(angle), 50 + radius * Math.sin(angle)];
+    return [50 + 32 * Math.cos(angle), 50 + 32 * Math.sin(angle)];
   });
   const lines = positions.map(([x, y]) => '<line x1="50" y1="50" x2="' + x + '" y2="' + y + '"/>').join('');
   const links = nodes.map((node, index) => {
     const [x, y] = positions[index];
-    const css = '--node-x:' + x + '%;--node-y:' + y + '%;--node-color:' + index;
+    const css = '--node-x:' + x + '%;--node-y:' + y + '%';
     return '<a class="map-node tone-' + index % 5 + '" style="' + css + '" href="' +
-      route('map', ...path, String(index)) + '">' + escape(node.title) + '</a>';
+      route('map', index) + '">' + escape(node.title) + '</a>';
   }).join('');
-  return '<div class="map-stage' + (compact ? ' compact' : '') + '" aria-label="نقشهٔ مفاهیم">' +
+  return '<div class="map-stage compact" aria-label="نقشهٔ مفاهیم">' +
     '<div class="map-canvas">' +
     '<svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
     '<ellipse cx="50" cy="50" rx="34" ry="34"/><ellipse cx="50" cy="50" rx="24" ry="24"/>' + lines + '</svg>' +
-    '<a class="map-node is-root" href="' + (compact ? '#/map' : path.length ? route('map', ...path.slice(0, -1)) : '#/map') +
-    '">' + escape(path.length ? selected.title : 'فلسفه') + '</a>' + links + '</div></div>';
+    '<a class="map-node is-root" href="#/map">' + escape(tree.title) + '</a>' + links + '</div></div>';
 }
 
-function mapPage(data, segments) {
-  const path = segments.map(Number);
-  const crumbs = [{ title: 'فلسفه', href: '#/map' }];
-  let current = data.map;
-  for (const [index, part] of path.entries()) {
-    current = Number.isInteger(part) && part >= 0 ? current?.children?.[part] : undefined;
-    if (!current) return missing();
-    crumbs.push({ title: current.title, href: route('map', ...path.slice(0, index + 1)) });
-  }
-  const trail = '<nav class="breadcrumbs" aria-label="مسیر">' + crumbs.map(crumb =>
-    '<a href="' + crumb.href + '">' + escape(crumb.title) + '</a>').join('<span aria-hidden="true">/</span>') + '</nav>';
-  const children = current.children || [];
-  return wrap(head(path.length ? current.title : 'نقشهٔ مفاهیم',
-    path.length ? current.summary : 'روی یک شاخه بزن تا مفاهیم و پرسش‌های آن باز شوند.', path.length ? trail : '') +
-    (children.length ? '<div class="hero-art map-page-art">' + mapGraphic(data.map, path) +
-      '<button class="button secondary map-reset" type="button" data-map-reset>بازگشت به مرکز</button></div>' : '') +
-    (current.itemId && data.items[current.itemId] ? '<div class="hero-actions">' + button('خواندن مطلب', itemRoute(current.itemId)) + '</div>' : '') +
-    (current.branchId ? '<div class="hero-actions">' + button('درس‌های شاخه', route('lessons', current.branchId)) + '</div>' : '') +
-    (children.length ? '<div class="card-grid map-neighbors">' + children.map((node, index) =>
-      card(node.title, node.summary, route('map', ...path, index))).join('') + '</div>' : ''));
+function mapPage(_data, path) {
+  if (!path) return missing();
+  return wrap(head('نقشهٔ مفاهیم',
+    'برای باز یا بسته کردن، روی شاخه بزن. می‌توانی چند شاخه را باز بگذاری و نقشه را برای دیدن بخش‌های دیگر بکشی.') +
+    '<div class="map-explorer"></div>');
 }
 
 function reference(data, kind) {
@@ -394,9 +376,16 @@ async function renderRoute() {
       .map(decodeURIComponent);
     if (page !== 'quiz') quizSession = undefined;
     const renderPage = Object.hasOwn(navigation, page) ? navigation[page] : missing;
-    const markup = await renderPage(data, page === 'map' ? segments : segments[0], version);
+    const path = page === 'map' ? mapPath(data.map, segments) : null;
+    const markup = await renderPage(data, page === 'map' ? path : segments[0], version);
     if (version !== renderVersion) return;
+    releaseMap?.();
+    releaseMap = undefined;
     app.innerHTML = markup;
+    if (path) releaseMap = mountMap(app.querySelector('.map-explorer'), data.map, path, {
+      item: itemRoute,
+      branch: id => route('lessons', id),
+    });
     if (page === 'search') {
       const query = app.querySelector('#query');
       query.value = segments[0] || '';
@@ -412,6 +401,8 @@ async function renderRoute() {
     window.scrollTo(0, 0);
   } catch (error) {
     if (version !== renderVersion) return;
+    releaseMap?.();
+    releaseMap = undefined;
     console.error(error);
     app.innerHTML = wrap(head('بارگذاری کامل نشد') + '<p class="notice">صفحه را دوباره بارگذاری کن.</p>');
   }
@@ -420,11 +411,6 @@ async function renderRoute() {
 app.addEventListener('click', async event => {
   const target = event.target.closest('button');
   if (!target) return;
-  if (target.hasAttribute('data-map-reset')) {
-    const layer = target.closest('.map-page-art').querySelector('.map-canvas');
-    moveMap(layer, 0, 0);
-    return;
-  }
   if (target.hasAttribute('data-kind')) {
     searchKind = target.dataset.kind;
     app.querySelectorAll('[data-kind]').forEach(button =>
@@ -495,38 +481,6 @@ app.addEventListener('submit', event => {
   const value = app.querySelector('#query').value.trim();
   location.hash = value ? route('search', value) : '#/search';
 });
-
-function moveMap(layer, x, y) {
-  layer.dataset.x = x;
-  layer.dataset.y = y;
-  layer.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
-}
-
-app.addEventListener('pointerdown', event => {
-  const stage = event.target.closest('.map-page-art .map-stage');
-  if (!stage || event.button !== 0 || event.target.closest('a, button')) return;
-  const layer = stage.querySelector('.map-canvas');
-  stage.setPointerCapture(event.pointerId);
-  stage.classList.add('is-panning');
-  mapDrag = { stage, layer, id: event.pointerId, x: event.clientX, y: event.clientY,
-    baseX: Number(layer.dataset.x || 0), baseY: Number(layer.dataset.y || 0) };
-});
-
-app.addEventListener('pointermove', event => {
-  if (mapDrag?.id !== event.pointerId) return;
-  const clamp = (size, value) => Math.round(Math.max(-size, Math.min(size, value)));
-  moveMap(mapDrag.layer, clamp(mapDrag.stage.clientWidth * .5, mapDrag.baseX + event.clientX - mapDrag.x),
-    clamp(mapDrag.stage.clientHeight * .5, mapDrag.baseY + event.clientY - mapDrag.y));
-});
-
-function endMapDrag(event) {
-  if (mapDrag?.id !== event.pointerId) return;
-  mapDrag.stage.classList.remove('is-panning');
-  mapDrag = undefined;
-}
-app.addEventListener('pointerup', endMapDrag);
-app.addEventListener('pointercancel', endMapDrag);
-app.addEventListener('lostpointercapture', endMapDrag);
 
 window.addEventListener('hashchange', renderRoute);
 renderRoute();
