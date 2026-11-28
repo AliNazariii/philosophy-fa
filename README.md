@@ -21,7 +21,9 @@ GitHub Pages publishes from the root of the [`gh-pages` branch](https://github.c
 
 ## Update the content
 
-The app builds from the Persian corpus in `data/fa.json`. The English source corpus in `data/source.json` preserves the original article and quiz identifiers, links, and correct-answer indices. Articles link to their source material. The Persian text was translated with AI assistance and received a sample review.
+The app builds from the Persian corpus in `data/fa.json`. The English source corpus in `data/source.json` preserves the original article and quiz identifiers, links, and correct-answer indices. Articles link to their source material. An AI-assisted bilingual editorial pass compared the full Persian corpus with the English source. Additional checks focused on philosophical terminology, the meaning of each quiz option, and the alignment between answer keys and explanations.
+
+The Persian edition clarifies an ambiguous question about deductive soundness and corrects a question on the role of psychological connectedness and continuity in Parfit’s account of personal identity. [Argument and Argumentation](https://plato.stanford.edu/archives/spr2024/entries/argument/) · [Reasons and Persons, p. 262](https://eclass.uoa.gr/modules/document/file.php/PHS688/Metaphysics_Bibliography/Parfit%20Reasons%20and%20Persons.pdf)
 
 To refresh the English corpus, run `node scripts/import-source.mjs`. To update the translation, run `node scripts/translate.mjs` with `OPENROUTER_API_KEY` in the environment, or set `TRANSLATION_PROVIDER=ollama` to use a local model. Run `node scripts/translate.mjs --help` for options. Review the translation diff and run `npm run check` to validate the structure and internal links. These import and translation tools are used only when maintaining content.
 

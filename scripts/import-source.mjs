@@ -81,7 +81,12 @@ const { site, conceptQuestions, sectionQuestions, themeQuestions, details, tree 
 const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const unique = values => [...new Set(values)];
 const list = v => v == null ? [] : Array.isArray(v) ? v : [v];
-const firstSentence = v => v.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? v;
+function firstSentence(text) {
+  // Periods in names such as A. J. Ayer are not sentence boundaries.
+  const masked = text.replace(/\b(?:[A-Z]\.\s+){2,}(?=[A-Z][a-z])/g, initials => initials.replaceAll('.', '·'));
+  const sentence = masked.match(/^.*?[.!?](?=\s|$)/s)?.[0];
+  return sentence ? text.slice(0, sentence.length) : text;
+}
 const branchTags = new Map(site.categories.map(name => [name.toLowerCase(), slug(name)]));
 branchTags.set('ethics', slug('Ethics & Meta-Ethics'));
 const blocksFor = (type, values) => list(values).filter(Boolean).map(text => ({type,text}));

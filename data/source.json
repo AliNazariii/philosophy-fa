@@ -4092,7 +4092,7 @@
       "id": "concept:emotivism",
       "kind": "concept",
       "title": "Emotivism",
-      "summary": "A meta-ethical theory (associated with A.",
+      "summary": "A meta-ethical theory (associated with A. J. Ayer and C. L. Stevenson, and nicknamed the 'boo/hurrah' theory) holding that moral judgements do not state facts capable of being true or false, but express the speaker's attitudes and seek to influence the attitudes and conduct of others.",
       "blocks": [
         {
           "type": "heading",
@@ -25186,7 +25186,7 @@
         },
         {
           "id": "checkpoint:ethics-meta-ethics:concept:emotivism",
-          "prompt": "Which concept is described here? “A meta-ethical theory (associated with A.”",
+          "prompt": "Which concept is described here? “A meta-ethical theory (associated with A. J. Ayer and C. L. Stevenson, and nicknamed the 'boo/hurrah' theory) holding that moral judgements do not state facts capable of being true or false, but express the speaker's attitudes and seek to influence the attitudes and conduct of others.”",
           "options": [
             "Emotivism",
             "The Absurd",
@@ -26513,7 +26513,7 @@
               {
                 "id": "philosophy/ethics-meta-ethics/what-do-moral-claims-mean/emotivism",
                 "title": "Emotivism",
-                "summary": "A meta-ethical theory (associated with A.",
+                "summary": "A meta-ethical theory (associated with A. J. Ayer and C. L. Stevenson, and nicknamed the 'boo/hurrah' theory) holding that moral judgements do not state facts capable of being true or false, but express the speaker's attitudes and seek to influence the attitudes and conduct of others.",
                 "itemId": "concept:emotivism",
                 "children": []
               },

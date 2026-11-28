@@ -226,7 +226,7 @@ async function article(data, id) {
     (detail.dates ? '<p class="pill">' + escape(detail.dates) + '</p>' : '') +
     '<div class="article-body">' + renderBlocks(detail.blocks) + '</div>' +
     (eraThinkers.length ? '<section><h2>فیلسوف‌های این دوره</h2>' + itemRows(eraThinkers) + '</section>' : '') +
-    (detail.inlineQuestions?.length ? '<section class="inline-quiz"><h2>فهمت رو محک بزن</h2>' +
+    (detail.inlineQuestions?.length ? '<section class="inline-quiz"><h2>فهمت را محک بزن</h2>' +
       detail.inlineQuestions.map(inlineQuestion).join('') + '</section>' : '') +
     '<div class="hero-actions"><button class="button secondary" data-mark="' + escape(id) + '" aria-pressed="' +
     Boolean(progress.read[id]) + '">' + (progress.read[id] ? 'خوانده شد ✓' : 'علامت‌گذاری به‌عنوان خوانده‌شده') + '</button>' +
@@ -317,7 +317,7 @@ function quizMarkup(session) {
       '<span>' + escape(answer) + '</span></button>';
   }).join('');
   const feedback = checked ? '<div class="notice quiz-feedback" tabindex="-1"><strong>' +
-    (selected === point.correct ? 'پاسخ درست بود.' : 'پاسخ درست مشخص شده.') + '</strong>' +
+    (selected === point.correct ? 'درست پاسخ دادی.' : 'این گزینه نادرست بود.') + '</strong>' +
     (point.explanation ? '<p>' + escape(point.explanation) + '</p>' : '') + '</div>' +
     '<button class="button primary" data-quiz-next>' + (step + 1 === total ? 'دیدن نتیجه' : 'پرسش بعدی') + '</button>' : '';
   return wrap(head(quiz.title, '', trail) + '<section class="panel quiz-card">' +
@@ -355,7 +355,7 @@ function normalize(value) {
 function searchPage() {
   return wrap(head('جست‌وجو', 'با نام فارسی یا انگلیسیِ فیلسوف، درس یا مفهوم جست‌وجو کن.') +
     '<form class="toolbar search-tools" role="search" data-search-form><label class="visually-hidden" for="query">عبارت جست‌وجو</label>' +
-    '<input class="search-input" maxlength="160" type="search" id="query" autocomplete="off" placeholder="مثلاً کانت، عدالت یا آزاداندیشی">' +
+    '<input class="search-input" maxlength="160" type="search" id="query" autocomplete="off" placeholder="مثلاً کانت، عدالت یا اختیار">' +
     '<button type="submit" class="button primary">جست‌وجو</button></form>' +
     '<div class="toolbar chips" aria-label="نوع نتیجه">' + [['', 'همه'], ['lesson', 'درس'], ...categories.map(([id]) => [id, names[id]])]
       .map(([id, label]) => '<button class="chip" data-kind="' + id + '" aria-pressed="' + (id === searchKind) + '">' +
@@ -379,7 +379,7 @@ function refreshSearch(data, query) {
 }
 
 function missing() {
-  return wrap(head('این صفحه پیدا نشد') + button('برگشت به خانه', '#/'));
+  return wrap(head('این صفحه پیدا نشد') + button('بازگشت به خانه', '#/'));
 }
 
 const navigation = { home, lessons, map: mapPage, reference, read: article, quizzes, quiz: quizPage,
@@ -458,7 +458,7 @@ app.addEventListener('click', async event => {
       target.setAttribute('aria-label', 'پاسخ نادرست: ' + target.textContent);
     }
     const feedback = group.querySelector('.quiz-feedback');
-    feedback.querySelector('strong').textContent = selected === correct ? 'پاسخ درست بود.' : 'پاسخ درست مشخص شده.';
+    feedback.querySelector('strong').textContent = selected === correct ? 'درست پاسخ دادی.' : 'این گزینه نادرست بود.';
     feedback.hidden = false;
     feedback.focus({ preventScroll: true });
     return;
