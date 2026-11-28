@@ -1,32 +1,32 @@
-# نقشهٔ فلسفه
+# Philosophy Atlas in Persian
 
-دانشنامه و دورهٔ تعاملی فلسفه به فارسی، با نقشهٔ مفاهیم، مسیرهای آموزشی، کتابخانه، خط زمانی و آزمون. جست‌وجو با نام‌های فارسی و انگلیسی کار می‌کند. درس‌های مطالعه‌شده و امتیاز آزمون‌ها در مرورگر ذخیره می‌شوند.
+A Persian-language philosophy encyclopedia and interactive course. Explore a concept map, follow lessons across five branches, browse thinkers and primary texts, and take quizzes with immediate feedback. Search matches Persian and English names. Reading progress and quiz scores are saved in your browser.
 
-## اجرای محلی
+**Live site:** [Philosophy Atlas in Persian](https://alinazariii.github.io/philosophy-fa/)
 
-با Node.js 20 یا جدیدتر، از ریشهٔ مخزن اجرا کن.
+## Run locally
+
+Use Node.js 20 or later. From the repository root, run:
 
 ```sh
 npm run check
 python3 -m http.server 8080 --directory dist
 ```
 
-سپس [نسخهٔ محلی](http://localhost:8080/) را باز کن. ساخت خروجی به نصب وابستگی یا کلید API نیاز ندارد. صفحهٔ اصلی فهرست مطالب را می‌خواند و برای متن کامل هر درس و سؤال‌های هر آزمون هنگام باز کردن آن یک فایل جدا بارگذاری می‌شود. فونت فارسی همراه سایت است.
+Open [localhost:8080](http://localhost:8080/). The build uses Node.js built-ins and the checked-in corpus. The site loads full entries and quizzes on demand and serves its Persian font locally.
 
-## انتشار در GitHub Pages
+## Publish an update
 
-خروجی استاتیک در ریشهٔ شاخهٔ `gh-pages` آماده است. در Settings → Pages، گزینهٔ Deploy from a branch را انتخاب کن و شاخهٔ `gh-pages` و پوشهٔ `/ (root)` را ذخیره کن. مسیرها در زیردایرکتوری نام مخزن هم کار می‌کنند. برای انتشار از یک مخزن خصوصی، پلن حساب باید از Pages روی مخازن خصوصی پشتیبانی کند. [راهنمای GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+GitHub Pages publishes from the root of the [`gh-pages` branch](https://github.com/AliNazariii/philosophy-fa/tree/gh-pages). On `main`, run `npm run check`, then replace the contents of `gh-pages` with the contents of `dist/`, including `.nojekyll`. Commit and push the updated branch. Asset URLs work under the repository subpath.
 
-برای به‌روزرسانی سایت، روی شاخهٔ `main` دستور `npm run check` را اجرا کن. فایل‌های تازهٔ `dist/`، از جمله `.nojekyll`، باید جایگزین خروجی قبلی در ریشهٔ شاخهٔ `gh-pages` شوند.
+## Update the content
 
-## داده‌ها و ترجمه
+The app builds from the Persian corpus in `data/fa.json`. The English source corpus in `data/source.json` preserves the original article and quiz identifiers, links, and correct-answer indices. Articles link to their source material. The Persian text was translated with AI assistance and received a sample review.
 
-نسخهٔ فارسی از داده‌های ثبت‌شده در `data/fa.json` ساخته می‌شود. `data/source.json` از محتوای آموزشی عمومی Noesis استخراج شده است. مسیر منابع و شناسه‌ها در ترجمه حفظ شده‌اند. هر صفحه به متن مبنا و منابعِ موجود پیوند می‌دهد. محتوای فارسی با کمک هوش مصنوعی ترجمه شده است و مرور تخصصی همهٔ مدخل‌ها هنوز انجام نشده است.
+To refresh the English corpus, run `node scripts/import-source.mjs`. To update the translation, run `node scripts/translate.mjs` with `OPENROUTER_API_KEY` in the environment, or set `TRANSLATION_PROVIDER=ollama` to use a local model. Run `node scripts/translate.mjs --help` for options. Review the translation diff and run `npm run check` to validate the structure and internal links. These import and translation tools are used only when maintaining content.
 
-برای به‌روزرسانیِ داده‌ها، `node scripts/import-source.mjs` دادهٔ مبنا را دوباره می‌سازد. سپس `node scripts/translate.mjs` را با کلید `OPENROUTER_API_KEY` در محیط اجرا کن، یا با `TRANSLATION_PROVIDER=ollama` از مدل محلی استفاده کن. راهنمای پارامترها با `node scripts/translate.mjs --help` در دسترس است. ترجمه فقط هنگام نگهداری محتوا انجام می‌شود. پس از بازبینی تغییرات، `npm run check` ساختار و پیوندهای داخلی را بررسی می‌کند.
+## Attribution
 
-## انتساب
+The educational content is adapted from [Noesis](https://noesisphilosophy.org/about) by Omar Obeidat under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This adaptation translates the content into Persian and changes its formatting and data structure. The Persian interface is independently implemented. Entries credit the editions and translations used for quotations.
 
-محتوای تألیفی آموزشی برگرفته از [Noesis](https://noesisphilosophy.org/about)، اثر Omar Obeidat (عمر عبیدات)، با مجوز [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) است. ترجمهٔ فارسی، قالب‌بندی و ساختار داده تغییر کرده‌اند. پیاده‌سازی رابط فارسی مستقل است. متن‌های کهن با انتساب به منبع و ترجمهٔ مبنای مشخص در خودِ مدخل‌ها آمده‌اند.
-
-فونت [وزیرمتن](https://github.com/rastikerdar/vazirmatn) با مجوز SIL Open Font License عرضه شده است. متن مجوز همراه فونت در `assets/OFL-Vazirmatn.txt` است.
+The [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font is distributed under the SIL Open Font License. The license text is in `assets/OFL-Vazirmatn.txt`.
