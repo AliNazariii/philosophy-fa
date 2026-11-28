@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description" content="کاوشی فارسی در شاخه‌های فلسفه، اندیشه‌های فیلسوفان، درس‌ها و آزمون‌های تعاملی.">
+  <title>نقشهٔ فلسفه</title>
+  <script>
+    (() => {
+      let saved;
+      try { saved = localStorage.getItem('philosophy-fa-theme'); } catch {}
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23173732'/%3E%3Cg fill='none' stroke='%23d7e8d9' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M8 12q9-1 16 7 7-8 16-7v23q-9-1-16 6-7-7-16-6zM24 19v22'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" href="./assets/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">رفتن به محتوای صفحه</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#/" aria-label="نقشهٔ فلسفه، خانه">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+        <span>نقشهٔ فلسفه</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="باز کردن فهرست" aria-expanded="false" aria-controls="main-nav">
+        <span class="menu-icon" aria-hidden="true"></span><span>فهرست</span>
+      </button>
+      <nav class="main-nav" id="main-nav" aria-label="ناوبری اصلی">
+        <a class="nav-link" data-route="home" href="#/">خانه</a>
+        <a class="nav-link" data-route="lessons" href="#/lessons">درس‌ها</a>
+        <a class="nav-link" data-route="map" href="#/map">نقشه</a>
+        <a class="nav-link" data-route="reference" href="#/reference">مرجع</a>
+        <a class="nav-link" data-route="quizzes" href="#/quizzes">آزمون‌ها</a>
+        <a class="nav-link" data-route="progress" href="#/progress">پیشرفت من</a>
+      </nav>
+      <div class="header-tools">
+        <a class="nav-link nav-search" data-route="search" href="#/search"><span class="search-icon" aria-hidden="true"></span><span>جست‌وجو</span></a>
+        <button class="theme-toggle" type="button" aria-label="حالت تاریک" aria-pressed="false" title="حالت تاریک">
+          <span class="theme-symbol" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="app" tabindex="-1">
+    <noscript><p class="notice">برای نمایش نقشه و شرکت در آزمون‌ها، جاوااسکریپت مرورگرت را فعال کن.</p></noscript>
+  </main>
+  <footer class="site-footer" id="site-footer">
+    <div class="footer-inner">
+      <a class="brand footer-brand" href="#/"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>نقشهٔ فلسفه</span></a>
+      <p>منبع محتوای آموزشی <a href="https://noesisphilosophy.org/about" lang="en" dir="ltr">Noesis</a>، اثر عمر عبیدات، با مجوز <a href="https://creativecommons.org/licenses/by/4.0/" lang="en" dir="ltr">CC BY 4.0</a> است. این نسخه ترجمه و اقتباس فارسی است.</p>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const toggle = document.querySelector('#nav-toggle');
+      const nav = document.querySelector('#main-nav');
+      const skipLink = document.querySelector('.skip-link');
+      const themeToggle = document.querySelector('.theme-toggle');
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const systemTheme = () => scheme.matches ? 'dark' : 'light';
+      function showTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+        themeToggle.title = theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک';
+        themeColor.content = theme === 'dark' ? '#19221e' : '#f8f7f2';
+      }
+      function syncTheme() {
+        let saved;
+        try { saved = localStorage.getItem('philosophy-fa-theme'); } catch {}
+        showTheme(saved === 'dark' || saved === 'light' ? saved : systemTheme());
+      }
+      themeToggle.addEventListener('click', () => {
+        const value = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        try {
+          if (value === systemTheme()) localStorage.removeItem('philosophy-fa-theme');
+          else localStorage.setItem('philosophy-fa-theme', value);
+        } catch {}
+        showTheme(value);
+      });
+      scheme.addEventListener('change', syncTheme);
+      window.addEventListener('storage', event => {
+        if (event.key === 'philosophy-fa-theme' || event.key === null) syncTheme();
+      });
+      showTheme(document.documentElement.dataset.theme);
+      function setMenu(open) {
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'بستن فهرست' : 'باز کردن فهرست');
+        nav.classList.toggle('is-open', open);
+      }
+      function selectRoute() {
+        const route = location.hash.slice(2).split(/[/?]/)[0] || 'home';
+        for (const link of document.querySelectorAll('[data-route]')) {
+          const parentRoute = { lesson: 'lessons', quiz: 'quizzes', thinker: 'reference', text: 'reference', debate: 'reference', glossary: 'reference', timeline: 'reference' };
+          if (link.dataset.route === (parentRoute[route] || route)) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+        }
+        setMenu(false);
+      }
+      toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+      nav.addEventListener('click', () => setMenu(false));
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+          setMenu(false);
+          toggle.focus();
+        }
+      });
+      skipLink.addEventListener('click', event => {
+        event.preventDefault();
+        document.querySelector('#app').focus();
+      });
+      window.addEventListener('hashchange', selectRoute);
+      selectRoute();
+    })();
+  </script>
+</body>
+</html>
