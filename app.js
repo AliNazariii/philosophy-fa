@@ -153,21 +153,25 @@ function home(data) {
   });
   return wrap(`
     <header class="hero">
-      <p class="eyebrow">تعاملی‌ترین دانشنامهٔ فلسفه در جهان</p>
-      <h1>هر ایدهٔ بزرگ،<br><span>روی نقشه.</span></h1>
-      <p class="hero-description">
-        درس‌های راهنما، متن‌های اصلی، ${count(data.metrics.thinkers)} فیلسوف و نقشه‌ای زنده از مفاهیم،
-        از بزرگ‌ترین پرسش‌های هستی تا ظریف‌ترین تمایزها. آزادانه کاوش کن و عمیق‌تر بفهم.
-      </p>
-      <div class="hero-actions">
-        ${button('کاوش در نقشه', '#map')}
-        ${button('شروع یادگیری', '#/lessons', 'secondary')}
+      <div class="hero-title">
+        <p class="eyebrow">تعاملی‌ترین دانشنامهٔ فلسفه در جهان</p>
+        <h1>هر ایدهٔ بزرگ،<br><span>روی نقشه.</span></h1>
+      </div>
+      <div class="hero-copy">
+        <p class="hero-description">
+          درس‌های راهنما، متن‌های اصلی، ${count(data.metrics.thinkers)} فیلسوف و نقشه‌ای زنده از مفاهیم،
+          از بزرگ‌ترین پرسش‌های هستی تا ظریف‌ترین تمایزها. آزادانه کاوش کن و عمیق‌تر بفهم.
+        </p>
+        <div class="hero-actions">
+          ${button('کاوش در نقشه', '#map')}
+          ${button('شروع یادگیری', '#/lessons', 'secondary')}
+        </div>
       </div>
     </header>
-    <section id="map" class="home-section home-map" aria-labelledby="home-map-title" tabindex="-1">
+    <section id="map" class="home-section home-map" aria-labelledby="home-map-title">
       <header class="home-heading">
         <p class="eyebrow">نقشهٔ ایده‌ها</p>
-        <h2 id="home-map-title">یک نقشهٔ زنده که با هر انتخاب گسترش پیدا می‌کند</h2>
+        <h2 id="home-map-title" tabindex="-1">یک نقشهٔ زنده که با هر انتخاب گسترش پیدا می‌کند</h2>
         <p class="home-lead">
           از پنج شاخه شروع کن. روی هر گره بزن تا ایده‌های زیر آن نمایان شوند.
           شاخه‌های باز روی نقشه می‌مانند و کم‌کم شبکهٔ بزرگ‌تری می‌سازند.
@@ -181,7 +185,7 @@ function home(data) {
         <p class="eyebrow">پنج شاخه</p>
         <h2 id="home-branches-title">فلسفه به چه شاخه‌هایی تقسیم می‌شود؟</h2>
       </header>
-      <div class="card-grid">${branches.join('')}</div>
+      <div class="card-grid branch-index">${branches.join('')}</div>
     </section>
     <div class="metrics home-metrics" aria-label="محتوای سایت">
       ${stats.map(([value, label]) =>
@@ -285,7 +289,7 @@ function referenceByEra(data, kind) {
     });
     return '<section class="home-section"><header class="subsection-head"><h2>' + escape(era.title) + '</h2>' +
       (thinkers ? '<span>' + escape(era.dates) + '</span>' : '') + '</header>' +
-      '<div class="card-grid">' + cards.join('') + '</div></section>';
+      '<div class="card-grid catalog-grid">' + cards.join('') + '</div></section>';
   }).join('');
   const introduction = thinkers
     ? 'فیلسوف‌های برجسته، زمان زندگی و دلیل شهرتشان. روی نام هر فیلسوف بزن تا بیشتر درباره‌اش بخوانی و آثار و درس‌های مرتبط را ببینی.'
@@ -360,7 +364,7 @@ function debates(data) {
   const cards = Object.values(data.items).filter(item => item.kind === 'debate').map(item =>
     card(item.title, item.summary, itemRoute(item.id), branchFor(data, item)?.title, count(item.positionCount) + ' دیدگاه'));
   return wrap(head('بحث‌ها', 'پرسش‌های دیرپای فلسفه همراه با دیدگاه‌های اصلی و رقیب، در کنار یکدیگر.') +
-    '<div class="card-grid">' + cards.join('') + '</div>' + pageEnd('بازگشت به مرجع', '#/reference'));
+    '<div class="card-grid debate-index">' + cards.join('') + '</div>' + pageEnd('بازگشت به مرجع', '#/reference'));
 }
 
 function safeUrl(value) {
@@ -461,7 +465,8 @@ async function article(data, id, version) {
   exercise = detail.inlineQuestions?.length
     ? { id: concept ? detail.quizIds[0] : null, kind: concept ? 'concept' : 'subset', questions: detail.inlineQuestions }
     : undefined;
-  return wrap('<article class="article">' + head(detail.title, byline ? '' : detail.summary, trail) +
+  return wrap('<article class="article' + (meta.kind === 'debate' ? ' article-debate' : '') + '">' +
+    head(detail.title, byline ? '' : detail.summary, trail) +
     (byline ? '<div class="article-introduction"><p class="reference-byline">' + escape(byline) + '</p>' +
       (areas ? '<p class="reference-byline">' + escape(areas) + '</p>' : '') +
       (detail.summary ? '<p class="lead">' + escape(detail.summary) + '</p>' : '') + '</div>' : '') +
@@ -705,10 +710,10 @@ function normalize(value) {
 }
 
 function searchPage() {
-  return wrap(head('جست‌وجو', 'در درس‌ها، متن‌های کلیدی، متفکران، اصطلاحات واژه‌نامه، بحث‌ها و آزمون‌ها جست‌وجو کن.') +
+  return wrap('<div class="search-page">' + head('جست‌وجو', 'در درس‌ها، متن‌های کلیدی، متفکران، اصطلاحات واژه‌نامه، بحث‌ها و آزمون‌ها جست‌وجو کن.') +
     '<form class="toolbar search-tools" role="search" data-search-form>' +
     '<input class="search-input" maxlength="160" type="search" id="query" aria-label="جست‌وجو در سایت" autocomplete="off" placeholder="برای جست‌وجو بنویس…">' +
-    '</form><div id="search-results" aria-live="polite"></div>' + pageEnd());
+    '</form><div id="search-results" aria-live="polite"></div>' + pageEnd() + '</div>');
 }
 
 function refreshSearch(data, query) {
@@ -770,7 +775,7 @@ function showHomeMap() {
   const section = document.getElementById('map');
   if (!section) return false;
   section.scrollIntoView();
-  section.focus({ preventScroll: true });
+  document.getElementById('home-map-title').focus({ preventScroll: true });
   return true;
 }
 
