@@ -111,12 +111,12 @@ export function mountMap(host, tree, path, links) {
   function renderSelection() {
     const heading = makeElement('h2', '', selected.title);
     const description = selected === tree ?
-      'موضوعی را در نقشه انتخاب کن تا توضیحش را اینجا ببینی.' : selected.summary;
+      'روی یک شاخه بزن تا ایده‌هایش باز شوند. برای گشتن در نقشه، آن را بکش.' : selected.summary;
     selection.replaceChildren(heading);
     if (description) selection.append(makeElement('p', '', description));
     const href = selected.itemId ? links.item(selected.itemId) : selected.branchId ? links.branch(selected.branchId) : '';
     if (href) {
-      const link = makeElement('a', 'button secondary', selected.itemId ? 'خواندن مطلب' : 'درس‌های شاخه');
+      const link = makeElement('a', 'button secondary', selected.itemId ? 'باز کردن صفحه' : 'درس‌های شاخه');
       link.href = href;
       selection.append(link);
     }
