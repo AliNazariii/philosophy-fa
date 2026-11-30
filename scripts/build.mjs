@@ -70,14 +70,28 @@ const directory = {
 };
 const writes = [];
 for (const item of localized.items) {
-  const { id, kind, title, summary, tags, eraId, dates } = item;
+  const { id, kind, title, summary, tags, eraId, dates, related, branchIds } = item;
+  const source = originalItems.get(id);
   const file = filename(id);
   const linked = (item.quizIds || []).flatMap(quizId => {
     const quiz = quizzes.get(quizId);
     if (quiz.kind === 'concept') return quiz.questions;
     return quiz.questions.filter(question => item.inlineQuestionIds?.includes(question.id));
   });
-  directory.items[id] = { id, kind, title, summary, tags, eraId, dates, file, originalTitle: originalItems.get(id).title };
+  const entry = { id, kind, title, summary, tags, eraId, dates, file, originalTitle: source.title, branchIds };
+  if (kind === 'era') entry.related = related;
+  if (kind === 'text') {
+    entry.authorId = related.find(id => id.startsWith('thinker:'));
+    entry.primary = new URL(source.sourceUrl).pathname.startsWith('/text-') || source.blocks.some(block => block.type === 'quote');
+  }
+  if (kind === 'thinker') {
+    const year = Number(source.dates?.match(/\d+/)?.[0] ?? 9999);
+    entry.birthYear = /BCE/i.test(source.dates || '') ? -year : year;
+  }
+  if (kind === 'debate') {
+    entry.positionCount = source.blocks.filter(block => block.type === 'heading' && block.text !== 'Why it matters').length;
+  }
+  directory.items[id] = entry;
   writes.push(writeJson('data/entries/' + file + '.json', {
     ...item, inlineQuestions: linked,
   }));
@@ -86,7 +100,7 @@ for (const quiz of localized.quizzes) {
   const file = filename(quiz.id);
   directory.quizzes[quiz.id] = {
     id: quiz.id, title: quiz.title, summary: quiz.summary, kind: quiz.kind,
-    questionCount: quiz.drawCount || quiz.questions.length, file,
+    questionCount: quiz.drawCount || quiz.questions.length, file, originalTitle: originalQuizzes.get(quiz.id).title,
   };
   writes.push(writeJson('data/quizzes/' + file + '.json', quiz));
 }
