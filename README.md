@@ -29,6 +29,6 @@ To refresh the English corpus, run `node scripts/import-source.mjs`. To update t
 
 ## Attribution
 
-The educational content is adapted from [Noesis](https://noesisphilosophy.org/about) by Omar Obeidat under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This adaptation translates the content into Persian and changes its formatting and data structure. The Persian interface is independently implemented. Entries credit the editions and translations used for quotations.
+The landing page copy and educational content are adapted from [Noesis](https://noesisphilosophy.org/about) by Omar Obeidat under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This adaptation translates the content into Persian and changes its formatting and data structure. The Persian interface is independently implemented. Entries credit the editions and translations used for quotations.
 
 The [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font is distributed under the SIL Open Font License. The license text is in `assets/OFL-Vazirmatn.txt`.
