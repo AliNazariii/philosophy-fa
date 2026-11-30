@@ -16,6 +16,13 @@ const categories = [
   ['era', 'خط زمانی', 'دوره‌ها و جریان‌های فلسفه را در امتداد تاریخ مرور کن.'],
   ['debate', 'بحث‌ها', 'استدلال‌های رقیب دربارهٔ پرسش‌های ماندگار فلسفه را مقایسه کن.'],
 ];
+const landingBranchSummaries = {
+  metaphysics: 'چه چیزهایی وجود دارند و واقعیت در بنیادی‌ترین سطح چگونه است؟ هستی، ذهن، زمان و اختیار.',
+  epistemology: 'معرفت چیست، چطور به دستش می‌آوریم و تا کجا می‌شود به شک پاسخ داد؟',
+  'ethics-meta-ethics': 'چگونه باید رفتار کنیم و ادعاهای اخلاقی اساساً چه معنایی دارند؟',
+  logic: 'اصول استدلال و نتیجه‌گیریِ معتبر.',
+  'political-philosophy': 'عدالت، اقتدار، آزادی، حقوق و دولت.',
+};
 let renderVersion = 0;
 let quizSession;
 let searchKind = '';
@@ -84,22 +91,68 @@ function itemRows(items) {
 function wrap(inner) { return '<div class="container page-content">' + inner + '</div>'; }
 
 function home(data) {
-  const stats = [[data.branches.length, 'شاخه'], [data.metrics.curriculum, 'درس و مفهوم'],
-    [data.metrics.thinkers, 'فیلسوف'], [data.metrics.questions, 'پرسش']];
-  return wrap('<section class="hero"><div class="hero-copy"><h1>نقشهٔ <em>فلسفه</em></h1>' +
-    '<p>از یک پرسش شروع کن. پیوند میان اندیشه‌ها را دنبال کن، استدلال فیلسوف‌ها را بخوان و با آزمون‌ها فهمت را محک بزن.</p>' +
-    '<div class="hero-actions">' + button('مسیر یادگیری', '#/lessons') + button('کاوش در نقشه', '#/map', 'secondary') +
-    '</div></div><div class="hero-art">' + mapPreview(data.map) + '</div></section>' +
-    '<div class="metrics" aria-label="محتوای سایت">' + stats.map(([value, label]) =>
-      '<div><strong>' + count(value) + '</strong><span>' + label + '</span></div>').join('') + '</div>' +
-    '<section class="home-section"><header class="section-head"><h2>شاخه‌های فلسفه</h2></header>' +
-    '<div class="card-grid">' + data.branches.map(branch => branchCard(branch)).join('') + '</div></section>' +
-    '<section class="home-section"><header class="section-head"><h2>راه‌های دیگر برای کاوش</h2></header>' +
-    '<div class="card-grid">' + [
-      ['کتابخانه', 'فیلسوف‌ها، متن‌های اصلی، بحث‌ها و خط زمانی.', '#/reference'],
-      ['آزمون‌ها', 'پرسش‌های هر شاخه و چالش‌های میان‌شاخه‌ای.', '#/quizzes'],
-      ['پیشرفت', 'درس‌های خوانده‌شده و نتیجهٔ آزمون‌هایت.', '#/progress'],
-    ].map(entry => card(...entry)).join('') + '</div></section>');
+  const stats = [
+    [data.metrics.thinkers, 'فیلسوف'],
+    [data.metrics.curriculum, 'درس'],
+    [data.metrics.questions, 'پرسش آزمون'],
+    [Object.values(data.items).filter(item => item.kind === 'text').length, 'متن کلیدی'],
+  ];
+  const waysIn = [
+    ['درس‌ها', 'در هر شاخه، مسیری راهنما از مبانی تا موضوع‌های تخصصی‌تر.', '#/lessons'],
+    ['مرجع', 'متن‌ها، فیلسوف‌ها، واژه‌نامه، خط زمانی و بحث‌های بزرگ فلسفه.', '#/reference'],
+    ['آزمون‌ها', 'برای هر پاسخ بازخورد فوری بگیر و امتیازت را در پایان ببین.', '#/quizzes'],
+    ['خط زمانی', 'دوره‌ها را از پیشاسقراطیان تا امروز دنبال کن.', route('reference', 'era')],
+    ['جست‌وجو', 'هر درس، متن، فیلسوف، مفهوم یا بحثی را پیدا کن.', '#/search'],
+    ['پیشرفت', 'درس‌های خوانده‌شده و امتیاز آزمون‌هایت را دنبال کن.', '#/progress'],
+  ];
+  const branches = data.branches.map(branch => {
+    const lessons = branch.units.reduce((total, unit) => total + unit.items.length, 0);
+    return card(branch.title, landingBranchSummaries[branch.id] || branch.summary,
+      route('lessons', branch.id), count(lessons) + ' درس · ' + count(branch.units.length) + ' بخش');
+  });
+  return wrap(`
+    <header class="hero">
+      <p class="eyebrow">تعاملی‌ترین دانشنامهٔ فلسفه در جهان</p>
+      <h1>هر ایدهٔ بزرگ،<br><span>روی نقشه.</span></h1>
+      <p class="hero-description">
+        درس‌های راهنما، متن‌های اصلی، ${count(data.metrics.thinkers)} فیلسوف و نقشه‌ای زنده از مفاهیم،
+        از بزرگ‌ترین پرسش‌های هستی تا ظریف‌ترین تمایزها. آزادانه کاوش کن و عمیق‌تر بفهم.
+      </p>
+      <div class="hero-actions">
+        ${button('کاوش در نقشه', '#map')}
+        ${button('شروع یادگیری', '#/lessons', 'secondary')}
+      </div>
+    </header>
+    <section id="map" class="home-section home-map" aria-labelledby="home-map-title" tabindex="-1">
+      <header class="home-heading">
+        <p class="eyebrow">نقشهٔ ایده‌ها</p>
+        <h2 id="home-map-title">یک نقشهٔ زنده که با هر انتخاب گسترش پیدا می‌کند</h2>
+        <p class="home-lead">
+          از پنج شاخه شروع کن. روی هر گره بزن تا ایده‌های زیر آن نمایان شوند.
+          شاخه‌های باز روی نقشه می‌مانند و کم‌کم شبکهٔ بزرگ‌تری می‌سازند.
+          روی گرهٔ باز دوباره بزن تا جمع شود یا نقشه را بکش و بخش‌های دیگرش را ببین.
+        </p>
+      </header>
+      <div class="map-explorer"></div>
+    </section>
+    <section class="home-section" aria-labelledby="home-branches-title">
+      <header class="home-heading">
+        <p class="eyebrow">پنج شاخه</p>
+        <h2 id="home-branches-title">فلسفه به چه شاخه‌هایی تقسیم می‌شود؟</h2>
+      </header>
+      <div class="card-grid">${branches.join('')}</div>
+    </section>
+    <div class="metrics home-metrics" aria-label="محتوای سایت">
+      ${stats.map(([value, label]) =>
+        '<div><strong>' + count(value) + '</strong><span>' + label + '</span></div>').join('')}
+    </div>
+    <section class="home-section" aria-labelledby="home-ways-title">
+      <header class="home-heading">
+        <p class="eyebrow">از هرجا شروع کن</p>
+        <h2 id="home-ways-title">راه‌های شروع</h2>
+      </header>
+      <div class="card-grid home-ways">${waysIn.map(entry => card(...entry)).join('')}</div>
+    </section>`);
 }
 
 function curriculumIDs(branch) {
@@ -127,26 +180,6 @@ function lessons(data, id) {
       button('آزمون کل شاخه', quizRoute(branch.quizId), 'secondary') + '</div>' : '') + content);
 }
 
-function mapPreview(tree) {
-  const nodes = tree.children;
-  const positions = nodes.map((_node, index) => {
-    const angle = -Math.PI / 2 + 2 * Math.PI * index / nodes.length;
-    return [50 + 32 * Math.cos(angle), 50 + 32 * Math.sin(angle)];
-  });
-  const lines = positions.map(([x, y]) => '<line x1="50" y1="50" x2="' + x + '" y2="' + y + '"/>').join('');
-  const links = nodes.map((node, index) => {
-    const [x, y] = positions[index];
-    const css = '--node-x:' + x + '%;--node-y:' + y + '%';
-    return '<a class="map-node tone-' + index % 5 + '" style="' + css + '" href="' +
-      route('map', index) + '">' + escape(node.title) + '</a>';
-  }).join('');
-  return '<div class="map-stage compact" aria-label="نقشهٔ مفاهیم">' +
-    '<div class="map-canvas">' +
-    '<svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-    '<ellipse cx="50" cy="50" rx="34" ry="34"/><ellipse cx="50" cy="50" rx="24" ry="24"/>' + lines + '</svg>' +
-    '<a class="map-node is-root" href="#/map">' + escape(tree.title) + '</a>' + links + '</div></div>';
-}
-
 function mapPage(_data, path) {
   if (!path) return missing();
   return wrap(head('نقشهٔ مفاهیم',
@@ -156,7 +189,7 @@ function mapPage(_data, path) {
 
 function reference(data, kind) {
   const category = categories.find(([id]) => id === kind);
-  const trail = breadcrumb('کتابخانه', '#/reference');
+  const trail = breadcrumb('مرجع', '#/reference');
   if (kind && !category) return missing();
   if (category) {
     const entries = Object.values(data.items).filter(item => item.kind === kind);
@@ -165,7 +198,7 @@ function reference(data, kind) {
       itemRows(entries.filter(item => item.eraId === era.id)) + '</section>').join('') : itemRows(entries);
     return wrap(head(category[1], category[2], trail) + body);
   }
-  return wrap(head('کتابخانهٔ فلسفه', 'مفاهیم، فیلسوف‌ها و آثار را به‌هم پیوند بده.') +
+  return wrap(head('مرجع فلسفه', 'مفاهیم، فیلسوف‌ها و آثار را به‌هم پیوند بده.') +
     '<div class="card-grid">' + categories.map(([id, title, description]) => card(title, description,
       route('reference', id), count(Object.values(data.items).filter(item => item.kind === id).length) + ' مدخل')).join('') + '</div>');
 }
@@ -199,7 +232,7 @@ async function article(data, id) {
   const meta = data.items[id];
   if (!meta) return missing();
   const detail = await fetch(new URL('./data/entries/' + encodeURIComponent(meta.file) + '.json', import.meta.url)).then(readJson);
-  const back = ['lesson', 'concept'].includes(meta.kind) ? ['مسیرهای یادگیری', '#/lessons'] : ['کتابخانه', '#/reference'];
+  const back = ['lesson', 'concept'].includes(meta.kind) ? ['مسیرهای یادگیری', '#/lessons'] : ['مرجع', '#/reference'];
   const eraThinkers = meta.kind === 'era' ? Object.values(data.items).filter(item => item.eraId === id && item.kind === 'thinker') : [];
   const neighbors = (detail.related || []).map(key => data.items[key]).filter(Boolean);
   const tasks = (detail.quizIds || []).filter(key => data.quizzes[key] && data.quizzes[key].kind !== 'concept');
@@ -367,13 +400,23 @@ function missing() {
 const navigation = { home, lessons, map: mapPage, reference, read: article, quizzes, quiz: quizPage,
   progress: progressPage, search: searchPage };
 
+function showHomeMap() {
+  const section = document.getElementById('map');
+  if (!section) return false;
+  section.scrollIntoView();
+  section.focus({ preventScroll: true });
+  return true;
+}
+
 async function renderRoute() {
   const version = ++renderVersion;
   try {
+    const isHomeMapAnchor = location.hash === '#map';
+    if (isHomeMapAnchor && showHomeMap()) return;
     const data = await index;
     if (version !== renderVersion) return;
-    const [page = 'home', ...segments] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
-      .map(decodeURIComponent);
+    const parts = isHomeMapAnchor ? [] : location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+    const [page = 'home', ...segments] = parts;
     if (page !== 'quiz') quizSession = undefined;
     const renderPage = Object.hasOwn(navigation, page) ? navigation[page] : missing;
     const path = page === 'map' ? mapPath(data.map, segments) : null;
@@ -382,7 +425,8 @@ async function renderRoute() {
     releaseMap?.();
     releaseMap = undefined;
     app.innerHTML = markup;
-    if (path) releaseMap = mountMap(app.querySelector('.map-explorer'), data.map, path, {
+    const explorer = app.querySelector('.map-explorer');
+    if (explorer) releaseMap = mountMap(explorer, data.map, path || [data.map], {
       item: itemRoute,
       branch: id => route('lessons', id),
     });
@@ -392,13 +436,14 @@ async function renderRoute() {
       refreshSearch(data, query.value);
     }
     const title = app.querySelector('h1')?.textContent;
-    document.title = page === 'home' || !title ? 'نقشهٔ فلسفه' : title + ' | نقشهٔ فلسفه';
+    document.title = page === 'home' || !title ?
+      'نقشهٔ فلسفه | دانشنامهٔ تعاملی فلسفه' : title + ' | نقشهٔ فلسفه';
     document.querySelectorAll('.nav-link[data-route]').forEach(link => {
       const active = link.dataset.route === ({ read: 'reference', quiz: 'quizzes' }[page] || page);
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    window.scrollTo(0, 0);
+    if (!isHomeMapAnchor || !showHomeMap()) window.scrollTo(0, 0);
   } catch (error) {
     if (version !== renderVersion) return;
     releaseMap?.();

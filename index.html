@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f7f2">
-  <meta name="description" content="کاوشی فارسی در شاخه‌های فلسفه، اندیشه‌های فیلسوفان، درس‌ها و آزمون‌های تعاملی.">
-  <title>نقشهٔ فلسفه</title>
+  <meta name="description" content="هر ایدهٔ بزرگ، روی نقشه. درس‌های راهنما، متن‌های اصلی، فیلسوف‌ها و نقشه‌ای زنده از مفاهیم فلسفه.">
+  <title>نقشهٔ فلسفه | دانشنامهٔ تعاملی فلسفه</title>
   <script>
     (() => {
       let saved;
@@ -34,9 +34,9 @@
         <a class="nav-link" data-route="home" href="#/">خانه</a>
         <a class="nav-link" data-route="lessons" href="#/lessons">درس‌ها</a>
         <a class="nav-link" data-route="map" href="#/map">نقشه</a>
-        <a class="nav-link" data-route="reference" href="#/reference">کتابخانه</a>
+        <a class="nav-link" data-route="reference" href="#/reference">مرجع</a>
         <a class="nav-link" data-route="quizzes" href="#/quizzes">آزمون‌ها</a>
-        <a class="nav-link" data-route="progress" href="#/progress">پیشرفت من</a>
+        <a class="nav-link" data-route="progress" href="#/progress">پیشرفت</a>
       </nav>
       <div class="header-tools">
         <a class="nav-link nav-search" data-route="search" href="#/search"><span class="search-icon" aria-hidden="true"></span><span>جست‌وجو</span></a>
@@ -52,7 +52,10 @@
   <footer class="site-footer" id="site-footer">
     <div class="footer-inner">
       <a class="brand footer-brand" href="#/"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>نقشهٔ فلسفه</span></a>
-      <p>منبع محتوای آموزشی <a href="https://noesisphilosophy.org/about" lang="en" dir="ltr">Noesis</a>، اثر عمر عبیدات، با مجوز <a href="https://creativecommons.org/licenses/by/4.0/" lang="en" dir="ltr">CC BY 4.0</a> است. این نسخه ترجمه و اقتباس فارسی است.</p>
+      <div>
+        <p>دانشنامه‌ای رایگان، دسترس‌پذیر و تعاملی دربارهٔ فلسفه.</p>
+        <p>ترجمه و اقتباس فارسی از <a href="https://noesisphilosophy.org/about" lang="en" dir="ltr">Noesis</a>، اثر عمر عبیدات، با مجوز <a href="https://creativecommons.org/licenses/by/4.0/" lang="en" dir="ltr">CC BY 4.0</a>.</p>
+      </div>
     </div>
   </footer>
   <script>
@@ -94,7 +97,7 @@
         nav.classList.toggle('is-open', open);
       }
       function selectRoute() {
-        const route = location.hash.slice(2).split(/[/?]/)[0] || 'home';
+        const route = location.hash === '#map' ? 'home' : location.hash.slice(2).split(/[/?]/)[0] || 'home';
         for (const link of document.querySelectorAll('[data-route]')) {
           const parentRoute = { lesson: 'lessons', quiz: 'quizzes', thinker: 'reference', text: 'reference', debate: 'reference', glossary: 'reference', timeline: 'reference' };
           if (link.dataset.route === (parentRoute[route] || route)) link.setAttribute('aria-current', 'page');
